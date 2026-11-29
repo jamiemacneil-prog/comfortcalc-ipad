@@ -19,7 +19,11 @@
   <style>
     :root {
       color-scheme: dark;
-      background: #0f172a;
+      --app-bg: #0f172a;     /* matches the app's main background */
+      --footer-bg: #020617;  /* matches the app's payment footer */
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--app-bg);
     }
     html, body {
       margin: 0;
@@ -27,41 +31,55 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0f172a;
+      background: var(--app-bg);
     }
-    /* Solid dark strip behind the iPad status bar (clock, Wi-Fi, battery) */
-    #statusbar {
+
+    /* Dark strip behind the status bar (clock, Wi-Fi, battery) */
+    #topbar {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: env(safe-area-inset-top, 0px);
-      background: #0f172a;
+      height: var(--safe-top);
+      background: var(--app-bg);
       z-index: 2;
     }
-    /* App sits below the status bar and fills the rest of the screen */
-    #app {
+
+    /* Footer-coloured strip behind the home indicator so the
+       payment bar appears to run to the bottom edge */
+    #bottombar {
       position: fixed;
-      top: env(safe-area-inset-top, 0px);
+      bottom: 0;
       left: 0;
       right: 0;
-      bottom: 0;
+      height: var(--safe-bottom);
+      background: var(--footer-bg);
+      z-index: 2;
+    }
+
+    /* Pinned to all four edges, no fixed height, so it always
+       fills the space exactly with no gap */
+    #app {
+      position: fixed;
+      top: var(--safe-top);
+      bottom: var(--safe-bottom);
+      left: 0;
+      right: 0;
       width: 100%;
-      height: calc(100% - env(safe-area-inset-top, 0px));
-      height: calc(100dvh - env(safe-area-inset-top, 0px));
       border: 0;
       display: block;
-      background: #0f172a;
+      background: var(--app-bg);
     }
   </style>
 </head>
 <body>
-  <div id="statusbar"></div>
+  <div id="topbar"></div>
   <iframe
     id="app"
     src="https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec"
     title="ComfortCalc"
     allow="clipboard-read; clipboard-write; fullscreen">
   </iframe>
+  <div id="bottombar"></div>
 </body>
 </html>
