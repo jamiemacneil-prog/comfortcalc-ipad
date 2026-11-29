@@ -19,11 +19,10 @@
   <style>
     :root {
       color-scheme: dark;
-      --app-bg: #0f172a;     /* matches the app's main background */
-      --footer-bg: #020617;  /* matches the app's payment footer */
+      --app-bg: #0f172a;
+      --footer-bg: #020617;
       --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-      background: var(--app-bg);
+      background: var(--footer-bg);
     }
     html, body {
       margin: 0;
@@ -31,7 +30,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--app-bg);
+      background: var(--footer-bg);
     }
 
     /* Dark strip behind the status bar (clock, Wi-Fi, battery) */
@@ -45,34 +44,33 @@
       z-index: 2;
     }
 
-    /* Footer-coloured strip behind the home indicator */
-    #bottombar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: var(--safe-bottom);
-      background: var(--footer-bg);
-      z-index: 2;
-    }
-
-    /* The container stretches between the two strips... */
+    /* Runs from just under the status bar to the very bottom edge.
+       The app's own footer extends under the home indicator. */
     #frameWrap {
       position: fixed;
       top: var(--safe-top);
-      bottom: var(--safe-bottom);
+      bottom: 0;
       left: 0;
       right: 0;
       background: var(--app-bg);
     }
-
-    /* ...and the iframe simply fills the container */
     #app {
       display: block;
       width: 100%;
       height: 100%;
       border: 0;
       background: var(--app-bg);
+    }
+
+    /* Invisible probe used to read the home-indicator height */
+    #probe {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: env(safe-area-inset-bottom, 0px);
+      visibility: hidden;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -81,11 +79,28 @@
   <div id="frameWrap">
     <iframe
       id="app"
-      src="https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec"
       title="ComfortCalc"
       allow="clipboard-read; clipboard-write; fullscreen">
     </iframe>
   </div>
-  <div id="bottombar"></div>
+  <div id="probe"></div>
+
+  <script>
+    (function () {
+      var APP_URL = "https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec";
+
+      function start() {
+        // Height of the home-indicator area (0 on screens without one)
+        var sb = Math.round(document.getElementById("probe").getBoundingClientRect().height) || 0;
+        document.getElementById("app").src = APP_URL + "?sb=" + sb;
+      }
+
+      if (document.readyState === "complete") {
+        requestAnimationFrame(start);
+      } else {
+        window.addEventListener("load", function () { requestAnimationFrame(start); });
+      }
+    })();
+  </script>
 </body>
 </html>
