@@ -45,8 +45,7 @@
       z-index: 2;
     }
 
-    /* Footer-coloured strip behind the home indicator so the
-       payment bar appears to run to the bottom edge */
+    /* Footer-coloured strip behind the home indicator */
     #bottombar {
       position: fixed;
       bottom: 0;
@@ -57,29 +56,36 @@
       z-index: 2;
     }
 
-    /* Pinned to all four edges, no fixed height, so it always
-       fills the space exactly with no gap */
-    #app {
+    /* The container stretches between the two strips... */
+    #frameWrap {
       position: fixed;
       top: var(--safe-top);
       bottom: var(--safe-bottom);
       left: 0;
       right: 0;
-      width: 100%;
-      border: 0;
+      background: var(--app-bg);
+    }
+
+    /* ...and the iframe simply fills the container */
+    #app {
       display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
       background: var(--app-bg);
     }
   </style>
 </head>
 <body>
   <div id="topbar"></div>
-  <iframe
-    id="app"
-    src="https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec"
-    title="ComfortCalc"
-    allow="clipboard-read; clipboard-write; fullscreen">
-  </iframe>
+  <div id="frameWrap">
+    <iframe
+      id="app"
+      src="https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec"
+      title="ComfortCalc"
+      allow="clipboard-read; clipboard-write; fullscreen">
+    </iframe>
+  </div>
   <div id="bottombar"></div>
 </body>
 </html>
