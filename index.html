@@ -22,6 +22,11 @@
       --app-bg: #0f172a;
       --footer-bg: #020617;
       --safe-top: env(safe-area-inset-top, 0px);
+      /* How much empty space to hide under the payment bar in the
+         Home Screen app. Raise to make the bar shorter, lower to make
+         it taller. Keep it at 30px or less so the button clears the
+         home indicator line. */
+      --bottom-trim: 20px;
       background: var(--footer-bg);
     }
     html, body {
@@ -44,8 +49,6 @@
       z-index: 2;
     }
 
-    /* Runs from just under the status bar to the very bottom edge.
-       The app's own footer extends under the home indicator. */
     #frameWrap {
       position: fixed;
       top: var(--safe-top);
@@ -54,23 +57,21 @@
       right: 0;
       background: var(--app-bg);
     }
+
+    /* Home Screen app only: run the app slightly past the bottom edge
+       so the extra space under the payment bar is hidden. */
+    @media (display-mode: standalone) {
+      #frameWrap {
+        bottom: calc(-1 * var(--bottom-trim));
+      }
+    }
+
     #app {
       display: block;
       width: 100%;
       height: 100%;
       border: 0;
       background: var(--app-bg);
-    }
-
-    /* Invisible probe used to read the home-indicator height */
-    #probe {
-      position: fixed;
-      left: 0;
-      bottom: 0;
-      width: 0;
-      height: env(safe-area-inset-bottom, 0px);
-      visibility: hidden;
-      pointer-events: none;
     }
   </style>
 </head>
@@ -79,28 +80,10 @@
   <div id="frameWrap">
     <iframe
       id="app"
+      src="https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec"
       title="ComfortCalc"
       allow="clipboard-read; clipboard-write; fullscreen">
     </iframe>
   </div>
-  <div id="probe"></div>
-
-  <script>
-    (function () {
-      var APP_URL = "https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec";
-
-      function start() {
-        // Height of the home-indicator area (0 on screens without one)
-        var sb = Math.round(document.getElementById("probe").getBoundingClientRect().height) || 0;
-        document.getElementById("app").src = APP_URL + "?sb=" + sb;
-      }
-
-      if (document.readyState === "complete") {
-        requestAnimationFrame(start);
-      } else {
-        window.addEventListener("load", function () { requestAnimationFrame(start); });
-      }
-    })();
-  </script>
 </body>
 </html>
