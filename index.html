@@ -8,7 +8,8 @@
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-title" content="ComfortCalc">
   <title>ComfortCalc</title>
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="manifest" href="manifest.json">
   <style>
     html, body {
@@ -17,12 +18,31 @@
       width: 100%;
       height: 100%;
       background: #0f172a;
-      color: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+    img {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
     }
   </style>
   <script>
-    window.location.replace("https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec");
+    var isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+    if (isStandalone) {
+      window.location.replace("https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec");
+    }
   </script>
 </head>
-<body></body>
+<body>
+  <img src="apple-touch-icon.png" alt="ComfortCalc">
+  <div style="font-size: 20px; font-weight: 700;">ComfortCalc</div>
+  <div style="color: #94a3b8; font-size: 14px;">Tap Share → Add to Home Screen</div>
+</body>
 </html>
