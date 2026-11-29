@@ -22,10 +22,6 @@
       --app-bg: #0f172a;
       --footer-bg: #020617;
       --safe-top: env(safe-area-inset-top, 0px);
-      /* How much empty space to hide under the payment bar in the
-         Home Screen app. Raise to make the bar shorter, lower to make
-         it taller. If the Save to Sheet button gets cut off, lower it. */
-      --bottom-trim: 10px;
       background: var(--footer-bg);
     }
     html, body {
@@ -48,6 +44,7 @@
       z-index: 2;
     }
 
+    /* App fills the screen from just under the status bar to the bottom edge */
     #frameWrap {
       position: fixed;
       top: var(--safe-top);
@@ -55,14 +52,6 @@
       left: 0;
       right: 0;
       background: var(--app-bg);
-    }
-
-    /* Home Screen app only: run the app slightly past the bottom edge
-       so the extra space under the payment bar is hidden. */
-    @media (display-mode: standalone) {
-      #frameWrap {
-        bottom: calc(-1 * var(--bottom-trim));
-      }
     }
 
     #app {
