@@ -19,10 +19,12 @@
   <style>
     :root {
       color-scheme: dark;
-      --app-bg: #0f172a;
-      --footer-bg: #020617;
+      --app-bg: #0f172a;     /* main app background */
+      --footer-bg: #020617;  /* payment bar */
       --safe-top: env(safe-area-inset-top, 0px);
-      background: var(--footer-bg);
+      /* Top half matches the app, bottom half matches the payment bar */
+      background-color: var(--app-bg);
+      background-image: linear-gradient(to bottom, var(--app-bg) 50%, var(--footer-bg) 50%);
     }
     html, body {
       margin: 0;
@@ -30,10 +32,13 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--footer-bg);
+    }
+    body {
+      background-color: var(--app-bg);
+      background-image: linear-gradient(to bottom, var(--app-bg) 50%, var(--footer-bg) 50%);
     }
 
-    /* Dark strip behind the status bar (clock, Wi-Fi, battery) */
+    /* Strip behind the status bar (clock, Wi-Fi, battery), same colour as the app */
     #topbar {
       position: fixed;
       top: 0;
