@@ -15,80 +15,34 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
   <link rel="manifest" href="manifest.json">
 
-  <script>
-    (function () {
-      var APP_URL = "https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec";
-
-      var isStandalone =
-        window.navigator.standalone === true ||
-        window.matchMedia("(display-mode: standalone)").matches;
-
-      // Only auto-launch when opened from the Home Screen icon.
-      // In regular Safari, stay on this page so "Add to Home Screen"
-      // picks up this page's icon instead of Google's.
-      if (isStandalone) {
-        window.location.replace(APP_URL);
-      }
-
-      window.CC_APP_URL = APP_URL;
-    })();
-  </script>
-
   <style>
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
+      overflow: hidden;
       background: #0f172a;
-      color: #e2e8f0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .wrap {
-      min-height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      box-sizing: border-box;
+    #app {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      border: 0;
+      display: block;
+      background: #0f172a;
     }
-    .icon {
-      width: 120px;
-      height: 120px;
-      border-radius: 26px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-      margin-bottom: 20px;
-    }
-    h1 { margin: 0 0 8px; font-size: 28px; }
-    p  { margin: 0 0 24px; color: #94a3b8; font-size: 16px; line-height: 1.5; max-width: 420px; }
-    .btn {
-      display: inline-block;
-      background: #2563eb;
-      color: #fff;
-      text-decoration: none;
-      padding: 14px 28px;
-      border-radius: 12px;
-      font-size: 17px;
-      font-weight: 600;
-    }
-    .err { color: #f87171; font-size: 14px; margin-top: 16px; display: none; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <img class="icon" src="apple-touch-icon.png" alt="ComfortCalc"
-         onerror="this.style.display='none';document.getElementById('iconErr').style.display='block';">
-    <h1>ComfortCalc</h1>
-    <p>To install on your iPad, tap the <strong>Share</strong> button, then <strong>Add to Home Screen</strong>.</p>
-    <a class="btn" id="openBtn" href="#">Open ComfortCalc</a>
-    <div class="err" id="iconErr">
-      apple-touch-icon.png could not be loaded. Check the file name and that it's in the same folder as this page.
-    </div>
-  </div>
-  <script>
-    document.getElementById("openBtn").href = window.CC_APP_URL;
-  </script>
+  <iframe
+    id="app"
+    src="https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec"
+    title="ComfortCalc"
+    allow="clipboard-read; clipboard-write; fullscreen">
+  </iframe>
 </body>
 </html>
