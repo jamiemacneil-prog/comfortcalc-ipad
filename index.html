@@ -102,6 +102,24 @@
       font-weight: 700;
       cursor: pointer;
     }
+    /* Install button: only shown in a browser tab when Chrome offers to
+       install this page as an app (hidden once installed) */
+    #installBtn {
+      display: none;
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 10;
+      min-height: 44px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #fff;
+      font: 700 15px -apple-system, "Segoe UI", system-ui, sans-serif;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
     #setupErr { display: none; margin-top: 10px; color: #f87171; font-size: 14px; }
   </style>
 </head>
@@ -110,6 +128,8 @@
   <div id="frameWrap">
     <iframe id="app" title="ComfortCalc" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
   </div>
+
+  <button id="installBtn" type="button" onclick="installApp()">Install ComfortCalc app</button>
 
   <form id="setup" onsubmit="saveLink(event)">
     <div class="card">
@@ -184,6 +204,26 @@
       navigator.windowControlsOverlay.addEventListener('geometrychange', sendControls);
     }
     window.addEventListener('resize', sendControls);
+
+    // Offer to install straight from the page, so a different app on this
+    // site (e.g. the CRM) can't take over Chrome's own install button
+    let installEvent = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      installEvent = e;
+      document.getElementById('installBtn').style.display = 'block';
+    });
+    window.addEventListener('appinstalled', () => {
+      installEvent = null;
+      document.getElementById('installBtn').style.display = 'none';
+    });
+    async function installApp() {
+      if (!installEvent) return;
+      installEvent.prompt();
+      await installEvent.userChoice.catch(() => null);
+      installEvent = null;
+      document.getElementById('installBtn').style.display = 'none';
+    }
 
     start();
   </script>
