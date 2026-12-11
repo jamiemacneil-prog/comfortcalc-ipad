@@ -19,8 +19,12 @@
   <style>
     :root {
       color-scheme: dark;
-      --app-bg: #0f172a;
+      --app-bg: #0f172a;     /* main app background */
+      --footer-bg: #020617;  /* payment bar */
       --safe-top: env(safe-area-inset-top, 0px);
+      /* Top half matches the app, bottom half matches the payment bar */
+      background-color: var(--app-bg);
+      background-image: linear-gradient(to bottom, var(--app-bg) 50%, var(--footer-bg) 50%);
     }
     html, body {
       margin: 0;
@@ -28,9 +32,13 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--app-bg);
     }
-    /* Strip behind the iPad status bar, same colour as the app */
+    body {
+      background-color: var(--app-bg);
+      background-image: linear-gradient(to bottom, var(--app-bg) 50%, var(--footer-bg) 50%);
+    }
+
+    /* Strip behind the status bar (clock, Wi-Fi, battery), same colour as the app */
     #topbar {
       position: fixed;
       top: 0;
@@ -40,9 +48,8 @@
       background: var(--app-bg);
       z-index: 2;
     }
-    /* ComfortCalc fills the window. Installed on a Windows PC with the title
-       bar hidden, it runs right up to the top edge; only the minimize /
-       maximize / close buttons float over the top-right corner. */
+
+    /* App fills the screen from just under the status bar to the bottom edge */
     #frameWrap {
       position: fixed;
       top: var(--safe-top);
@@ -51,6 +58,7 @@
       right: 0;
       background: var(--app-bg);
     }
+
     #app {
       display: block;
       width: 100%;
@@ -58,182 +66,17 @@
       border: 0;
       background: var(--app-bg);
     }
-    /* First run: enter the product key once */
-    #setup {
-      display: none;
-      position: fixed;
-      inset: 0;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      font: 16px -apple-system, "Segoe UI", system-ui, sans-serif;
-      color: #e2e8f0;
-    }
-    #setup .card {
-      width: 100%;
-      max-width: 560px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 18px;
-      padding: 28px;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-    }
-    #setup h1 { margin: 0 0 8px; font-size: 24px; }
-    #setup p { margin: 0 0 16px; color: #94a3b8; line-height: 1.45; }
-    #setup input {
-      box-sizing: border-box;
-      width: 100%;
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #e2e8f0;
-      font: inherit;
-    }
-    #setup button {
-      margin-top: 14px;
-      width: 100%;
-      min-height: 48px;
-      border: 0;
-      border-radius: 12px;
-      background: #2563eb;
-      color: #fff;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    /* Install button: only shown in a browser tab when Chrome offers to
-       install this page as an app (hidden once installed) */
-    #installBtn {
-      display: none;
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 10;
-      min-height: 44px;
-      padding: 0 18px;
-      border: 0;
-      border-radius: 999px;
-      background: #2563eb;
-      color: #fff;
-      font: 700 15px -apple-system, "Segoe UI", system-ui, sans-serif;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-      cursor: pointer;
-    }
-    #setupErr { display: none; margin-top: 10px; color: #f87171; font-size: 14px; }
   </style>
 </head>
 <body>
   <div id="topbar"></div>
   <div id="frameWrap">
-    <iframe id="app" title="ComfortCalc" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+    <iframe
+      id="app"
+      src="https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec"
+      title="ComfortCalc"
+      allow="clipboard-read; clipboard-write; fullscreen">
+    </iframe>
   </div>
-
-  <button id="installBtn" type="button" onclick="installApp()">Install ComfortCalc app</button>
-
-  <form id="setup" onsubmit="saveLink(event)">
-    <div class="card">
-      <h1>ComfortCalc</h1>
-      <p>Enter your product key. It is saved on this device only, so you only do this once.</p>
-      <input id="keyInput" type="text" placeholder="CC-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-      <div id="setupErr">That doesn't look like a product key. It looks like CC-XXXX-XXXX-XXXX.</div>
-      <button type="submit">Open ComfortCalc</button>
-    </div>
-  </form>
-
-  <script>
-    // The product key is never stored in this public page: it is entered
-    // once and kept in this device's storage. Open the page with ?setup to
-    // change it.
-    const APP_URL = 'https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec';
-    const KEY_STORE = 'cc_web_key';
-
-    // Same rule as cleanLicenseKey_ in ComfortCalc (19. Licenses.js). A whole
-    // pasted link works too: the key is taken out of it.
-    function cleanKey(v) {
-      let raw = String(v || '').trim();
-      const m = raw.match(/[?&]k(?:ey)?=([^&#]+)/i);
-      if (m) raw = decodeURIComponent(m[1]);
-      const k = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (k.length !== 14 || k.indexOf('CC') !== 0) return '';
-      return 'CC-' + k.slice(2, 6) + '-' + k.slice(6, 10) + '-' + k.slice(10, 14);
-    }
-
-    function start() {
-      const params = new URLSearchParams(location.search);
-      let key = '';
-      try { key = cleanKey(localStorage.getItem(KEY_STORE)); } catch (e) {}
-      if (params.has('setup') || !key) {
-        document.getElementById('frameWrap').style.display = 'none';
-        document.getElementById('setup').style.display = 'flex';
-        if (key) document.getElementById('keyInput').value = key;
-        return;
-      }
-      document.getElementById('app').src = APP_URL + '?key=' + encodeURIComponent(key);
-    }
-
-    function saveLink(e) {
-      e.preventDefault();
-      const key = cleanKey(document.getElementById('keyInput').value);
-      if (!key) { document.getElementById('setupErr').style.display = 'block'; return; }
-      try { localStorage.setItem(KEY_STORE, key); localStorage.removeItem('cc_web_link'); } catch (err) {}
-      location.replace(location.pathname); // drop ?setup and load the app
-    }
-
-    // Title bar hidden (Window Controls Overlay): tell ComfortCalc how much of
-    // the top-right corner the window buttons cover, so it moves its header
-    // buttons clear of them. ComfortCalc asks with {cc:'wco?'} when it loads.
-    let ccWindow = null;
-    function sendControls() {
-      if (!ccWindow) return;
-      let right = 0;
-      const wco = navigator.windowControlsOverlay;
-      if (wco && wco.visible) {
-        const r = wco.getTitlebarAreaRect();
-        right = Math.max(0, Math.round(window.innerWidth - (r.x + r.width)));
-      }
-      ccWindow.postMessage({ cc: 'wco', right: right }, '*');
-    }
-    window.addEventListener('message', e => {
-      let fromApp = false;
-      try { fromApp = /\.googleusercontent\.com$/.test(new URL(e.origin).hostname); } catch (err) {}
-      if (!fromApp || !e.data) return;
-      if (e.data.cc === 'wco?') {
-        ccWindow = e.source;
-        sendControls();
-      }
-      // ComfortCalc's top-right colour: the box behind the window buttons
-      // takes the page's theme colour, so match it
-      if (e.data.cc === 'wco-color' && /^#[0-9a-f]{6}$/i.test(e.data.color || '')) {
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', e.data.color);
-      }
-    });
-    if (navigator.windowControlsOverlay) {
-      navigator.windowControlsOverlay.addEventListener('geometrychange', sendControls);
-    }
-    window.addEventListener('resize', sendControls);
-
-    // Offer to install straight from the page, so a different app on this
-    // site (e.g. the CRM) can't take over Chrome's own install button
-    let installEvent = null;
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      installEvent = e;
-      document.getElementById('installBtn').style.display = 'block';
-    });
-    window.addEventListener('appinstalled', () => {
-      installEvent = null;
-      document.getElementById('installBtn').style.display = 'none';
-    });
-    async function installApp() {
-      if (!installEvent) return;
-      installEvent.prompt();
-      await installEvent.userChoice.catch(() => null);
-      installEvent = null;
-      document.getElementById('installBtn').style.display = 'none';
-    }
-
-    start();
-  </script>
 </body>
 </html>
