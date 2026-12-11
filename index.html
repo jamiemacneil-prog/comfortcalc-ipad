@@ -58,7 +58,7 @@
       border: 0;
       background: var(--app-bg);
     }
-    /* First run: paste the ComfortCalc link (with its product key) once */
+    /* First run: enter the product key once */
     #setup {
       display: none;
       position: fixed;
@@ -114,45 +114,49 @@
   <form id="setup" onsubmit="saveLink(event)">
     <div class="card">
       <h1>ComfortCalc</h1>
-      <p>Paste your ComfortCalc link (the one with your product key). It is saved on this device only, so you only do this once.</p>
-      <input id="linkInput" type="url" placeholder="https://script.google.com/macros/s/…/exec?key=CC-…" autocomplete="off" spellcheck="false" required>
-      <div id="setupErr">That doesn't look like a ComfortCalc link. It starts with https://script.google.com/macros/s/ and has key= in it.</div>
+      <p>Enter your product key. It is saved on this device only, so you only do this once.</p>
+      <input id="keyInput" type="text" placeholder="CC-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      <div id="setupErr">That doesn't look like a product key. It looks like CC-XXXX-XXXX-XXXX.</div>
       <button type="submit">Open ComfortCalc</button>
     </div>
   </form>
 
   <script>
-    // The link carries the user's product key, so it is never stored in this
-    // public page: it is pasted once and kept in this device's storage.
-    // Open the page with ?setup to change it.
-    const LINK_KEY = 'cc_web_link';
+    // The product key is never stored in this public page: it is entered
+    // once and kept in this device's storage. Open the page with ?setup to
+    // change it.
+    const APP_URL = 'https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec';
+    const KEY_STORE = 'cc_web_key';
 
-    function validLink(v) {
-      try {
-        const u = new URL(String(v || '').trim());
-        return u.protocol === 'https:' && u.hostname === 'script.google.com' &&
-          /^\/macros\/s\/[\w-]+\/exec$/.test(u.pathname) && /^CC-/i.test(u.searchParams.get('key') || '');
-      } catch (e) { return false; }
+    // Same rule as cleanLicenseKey_ in ComfortCalc (19. Licenses.js). A whole
+    // pasted link works too: the key is taken out of it.
+    function cleanKey(v) {
+      let raw = String(v || '').trim();
+      const m = raw.match(/[?&]k(?:ey)?=([^&#]+)/i);
+      if (m) raw = decodeURIComponent(m[1]);
+      const k = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (k.length !== 14 || k.indexOf('CC') !== 0) return '';
+      return 'CC-' + k.slice(2, 6) + '-' + k.slice(6, 10) + '-' + k.slice(10, 14);
     }
 
     function start() {
       const params = new URLSearchParams(location.search);
-      let link = null;
-      try { link = localStorage.getItem(LINK_KEY); } catch (e) {}
-      if (params.has('setup') || !validLink(link)) {
+      let key = '';
+      try { key = cleanKey(localStorage.getItem(KEY_STORE)); } catch (e) {}
+      if (params.has('setup') || !key) {
         document.getElementById('frameWrap').style.display = 'none';
         document.getElementById('setup').style.display = 'flex';
-        if (link) document.getElementById('linkInput').value = link;
+        if (key) document.getElementById('keyInput').value = key;
         return;
       }
-      document.getElementById('app').src = link;
+      document.getElementById('app').src = APP_URL + '?key=' + encodeURIComponent(key);
     }
 
     function saveLink(e) {
       e.preventDefault();
-      const v = document.getElementById('linkInput').value.trim();
-      if (!validLink(v)) { document.getElementById('setupErr').style.display = 'block'; return; }
-      try { localStorage.setItem(LINK_KEY, v); } catch (err) {}
+      const key = cleanKey(document.getElementById('keyInput').value);
+      if (!key) { document.getElementById('setupErr').style.display = 'block'; return; }
+      try { localStorage.setItem(KEY_STORE, key); localStorage.removeItem('cc_web_link'); } catch (err) {}
       location.replace(location.pathname); // drop ?setup and load the app
     }
 
