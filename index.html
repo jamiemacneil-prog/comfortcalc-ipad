@@ -19,12 +19,8 @@
   <style>
     :root {
       color-scheme: dark;
-      --app-bg: #0f172a;     /* main app background */
-      --footer-bg: #020617;  /* payment bar */
+      --app-bg: #0f172a;
       --safe-top: env(safe-area-inset-top, 0px);
-      /* Top half matches the app, bottom half matches the payment bar */
-      background-color: var(--app-bg);
-      background-image: linear-gradient(to bottom, var(--app-bg) 50%, var(--footer-bg) 50%);
     }
     html, body {
       margin: 0;
@@ -32,13 +28,9 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      background: var(--app-bg);
     }
-    body {
-      background-color: var(--app-bg);
-      background-image: linear-gradient(to bottom, var(--app-bg) 50%, var(--footer-bg) 50%);
-    }
-
-    /* Strip behind the status bar (clock, Wi-Fi, battery), same colour as the app */
+    /* Strip behind the iPad status bar, same colour as the app */
     #topbar {
       position: fixed;
       top: 0;
@@ -48,8 +40,9 @@
       background: var(--app-bg);
       z-index: 2;
     }
-
-    /* App fills the screen from just under the status bar to the bottom edge */
+    /* ComfortCalc fills the window. Installed on a Windows PC with the title
+       bar hidden, it runs right up to the top edge; only the minimize /
+       maximize / close buttons float over the top-right corner. */
     #frameWrap {
       position: fixed;
       top: var(--safe-top);
@@ -58,7 +51,6 @@
       right: 0;
       background: var(--app-bg);
     }
-
     #app {
       display: block;
       width: 100%;
@@ -66,17 +58,130 @@
       border: 0;
       background: var(--app-bg);
     }
+    /* First run: paste the ComfortCalc link (with its product key) once */
+    #setup {
+      display: none;
+      position: fixed;
+      inset: 0;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font: 16px -apple-system, "Segoe UI", system-ui, sans-serif;
+      color: #e2e8f0;
+    }
+    #setup .card {
+      width: 100%;
+      max-width: 560px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    }
+    #setup h1 { margin: 0 0 8px; font-size: 24px; }
+    #setup p { margin: 0 0 16px; color: #94a3b8; line-height: 1.45; }
+    #setup input {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #e2e8f0;
+      font: inherit;
+    }
+    #setup button {
+      margin-top: 14px;
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #setupErr { display: none; margin-top: 10px; color: #f87171; font-size: 14px; }
   </style>
 </head>
 <body>
   <div id="topbar"></div>
   <div id="frameWrap">
-    <iframe
-      id="app"
-      src="https://script.google.com/macros/s/AKfycbxofNRH1mtUC7jeZrfHXTAGRK-po1lp221I17nAvuoVKKZE8THonghocqZ_nr6NbPA/exec"
-      title="ComfortCalc"
-      allow="clipboard-read; clipboard-write; fullscreen">
-    </iframe>
+    <iframe id="app" title="ComfortCalc" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
   </div>
+
+  <form id="setup" onsubmit="saveLink(event)">
+    <div class="card">
+      <h1>ComfortCalc</h1>
+      <p>Paste your ComfortCalc link (the one with your product key). It is saved on this device only, so you only do this once.</p>
+      <input id="linkInput" type="url" placeholder="https://script.google.com/macros/s/…/exec?key=CC-…" autocomplete="off" spellcheck="false" required>
+      <div id="setupErr">That doesn't look like a ComfortCalc link. It starts with https://script.google.com/macros/s/ and has key= in it.</div>
+      <button type="submit">Open ComfortCalc</button>
+    </div>
+  </form>
+
+  <script>
+    // The link carries the user's product key, so it is never stored in this
+    // public page: it is pasted once and kept in this device's storage.
+    // Open the page with ?setup to change it.
+    const LINK_KEY = 'cc_web_link';
+
+    function validLink(v) {
+      try {
+        const u = new URL(String(v || '').trim());
+        return u.protocol === 'https:' && u.hostname === 'script.google.com' &&
+          /^\/macros\/s\/[\w-]+\/exec$/.test(u.pathname) && /^CC-/i.test(u.searchParams.get('key') || '');
+      } catch (e) { return false; }
+    }
+
+    function start() {
+      const params = new URLSearchParams(location.search);
+      let link = null;
+      try { link = localStorage.getItem(LINK_KEY); } catch (e) {}
+      if (params.has('setup') || !validLink(link)) {
+        document.getElementById('frameWrap').style.display = 'none';
+        document.getElementById('setup').style.display = 'flex';
+        if (link) document.getElementById('linkInput').value = link;
+        return;
+      }
+      document.getElementById('app').src = link;
+    }
+
+    function saveLink(e) {
+      e.preventDefault();
+      const v = document.getElementById('linkInput').value.trim();
+      if (!validLink(v)) { document.getElementById('setupErr').style.display = 'block'; return; }
+      try { localStorage.setItem(LINK_KEY, v); } catch (err) {}
+      location.replace(location.pathname); // drop ?setup and load the app
+    }
+
+    // Title bar hidden (Window Controls Overlay): tell ComfortCalc how much of
+    // the top-right corner the window buttons cover, so it moves its header
+    // buttons clear of them. ComfortCalc asks with {cc:'wco?'} when it loads.
+    let ccWindow = null;
+    function sendControls() {
+      if (!ccWindow) return;
+      let right = 0;
+      const wco = navigator.windowControlsOverlay;
+      if (wco && wco.visible) {
+        const r = wco.getTitlebarAreaRect();
+        right = Math.max(0, Math.round(window.innerWidth - (r.x + r.width)));
+      }
+      ccWindow.postMessage({ cc: 'wco', right: right }, '*');
+    }
+    window.addEventListener('message', e => {
+      if (e.data && e.data.cc === 'wco?' && /\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) {
+        ccWindow = e.source;
+        sendControls();
+      }
+    });
+    if (navigator.windowControlsOverlay) {
+      navigator.windowControlsOverlay.addEventListener('geometrychange', sendControls);
+    }
+    window.addEventListener('resize', sendControls);
+
+    start();
+  </script>
 </body>
 </html>
