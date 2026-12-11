@@ -195,9 +195,17 @@
       ccWindow.postMessage({ cc: 'wco', right: right }, '*');
     }
     window.addEventListener('message', e => {
-      if (e.data && e.data.cc === 'wco?' && /\.googleusercontent\.com$/.test(new URL(e.origin).hostname)) {
+      let fromApp = false;
+      try { fromApp = /\.googleusercontent\.com$/.test(new URL(e.origin).hostname); } catch (err) {}
+      if (!fromApp || !e.data) return;
+      if (e.data.cc === 'wco?') {
         ccWindow = e.source;
         sendControls();
+      }
+      // ComfortCalc's top-right colour: the box behind the window buttons
+      // takes the page's theme colour, so match it
+      if (e.data.cc === 'wco-color' && /^#[0-9a-f]{6}$/i.test(e.data.color || '')) {
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', e.data.color);
       }
     });
     if (navigator.windowControlsOverlay) {
